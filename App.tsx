@@ -28,6 +28,7 @@ function App() {
   
   // Form State
   const [formTitle, setFormTitle] = useState('');
+  const [formDescription, setFormDescription] = useState('');
   const [formImage, setFormImage] = useState<string>('');
 
   // Initial Fetch
@@ -72,6 +73,7 @@ function App() {
   const openCreateModal = () => {
     setEditingCourse(null);
     setFormTitle('');
+    setFormDescription('');
     setFormImage('');
     setCreateModalOpen(true);
   };
@@ -80,6 +82,7 @@ function App() {
     e.stopPropagation();
     setEditingCourse(course);
     setFormTitle(course.title);
+    setFormDescription(course.description || '');
     setFormImage(course.image_url);
     setCreateModalOpen(true);
   };
@@ -94,6 +97,7 @@ function App() {
       // Update
       const { error } = await updateCourse(editingCourse.id, {
         title: formTitle,
+        description: formDescription,
         image_url: imageUrl
       });
       if (error) alert(formatError(error));
@@ -101,8 +105,8 @@ function App() {
       // Create
       const { error } = await createCourse({
         title: formTitle,
+        description: formDescription || 'New course description...',
         image_url: imageUrl,
-        description: 'New course description...',
         tag: 'AIS+',
         progress: 0,
         files: []
@@ -274,8 +278,8 @@ function App() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Course Title</label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
                     className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none"
@@ -283,7 +287,18 @@ function App() {
                     required
                   />
                 </div>
-                
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                  <textarea
+                    value={formDescription}
+                    onChange={(e) => setFormDescription(e.target.value)}
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none resize-none"
+                    placeholder="Brief description of the course..."
+                    rows={3}
+                  />
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
                   <div className="border border-gray-200 rounded-xl p-3 flex items-center space-x-3">
@@ -300,15 +315,15 @@ function App() {
               </div>
 
               <div className="mt-6 flex space-x-3">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setCreateModalOpen(false)}
                   className="flex-1 py-3 text-gray-600 font-medium hover:bg-gray-50 rounded-xl"
                 >
                   Cancel
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="flex-1 bg-black text-white py-3 rounded-xl font-medium hover:bg-gray-800"
                 >
                   {editingCourse ? 'Save Changes' : 'Create Course'}
